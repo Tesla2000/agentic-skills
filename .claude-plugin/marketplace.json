@@ -1,0 +1,9 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "agentic-skills",
+  "owner": {"name": "Tesla2000"},
+  "description": "Shared Claude Code skills: python style, pydantic, services, testing, skill authoring",
+  "plugins": [
+    {"name": "agentic-skills", "source": "./", "description": "Shared Claude Code skills: python style, pydantic, services, testing, skill authoring"}
+  ]
+}
