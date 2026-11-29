@@ -1,15 +1,16 @@
 ---
 name: atomic-commits
-description: atomic commit, commit split, split commits, self-contained commit, commit scope, rewrite history, rebase, squash, git history, commit message, scoped commit, conventional commit
+description: atomic commit, commit split, split commits, self-contained commit, commit scope, feature commit, rewrite history, rebase, squash, git history, commit message, conventional commit
 ---
 
 # Atomic commits
 
-- One commit holds one scope. A scope is a single concern: a package, a tool config, a submodule pointer, a dependency lock, or one feature.
-- Every commit leaves the tree working: its own tests pass and it imports cleanly. A commit that only makes sense with a later commit is wrong.
-- A commit includes the tests for the code it adds. Tests and code for one scope go together, not in a separate commit.
-- Dependency order decides commit order. Shared types and leaf modules come before the code that imports them.
-- Package `__init__.py` files that re-export are part of the commit that adds their exports. An earlier commit carries only the exports that exist at that point.
+- A commit is a complete, usable unit. After it, the project works for the end user as far as that feature goes: it builds, imports cleanly and its tests pass.
+- A feature is one commit, even when it has several layers or packages. Do not split a feature by layer (types, then models, then aggregates). Intermediate states of a feature are not ready for the user.
+- Split by independent deliverables: separate features, separate config areas, separate submodule pointers. Commits that only make sense together belong together.
+- Tests for a feature go in the same commit as the code they cover.
+- Package `__init__.py` files are final in the commit that delivers the feature. Do not add stub exports to reach an intermediate state.
+- Dependency order still decides commit order between independent deliverables. Put a config change before the code that needs it.
 - Config changes (pre-commit, pyproject, lock files, submodule pointers, settings, ignore rules) are their own commits, separate from code.
 - Submodule pointer changes are their own commit. Point at the merged commit on the main branch, not at a PR branch.
 - Do not keep history that adds code and then removes it in a later commit within the same branch. Net-zero churn is squashed away.
