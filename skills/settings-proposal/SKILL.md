@@ -1,6 +1,6 @@
 ---
 name: settings-proposal
-description: Use when a project config file (.claude/settings.json, .pre-commit-config.yaml, pyproject.toml, or any file under the project) must change but is read-only, so an Edit or Write fails with "Read-only file system" or EBUSY. Writes the complete intended file to .claude/proposals/ and gives the user a cp command instead of retrying.
+description: Use when a project config file (.claude/settings.json, .pre-commit-config.yaml, pyproject.toml, or any file under the project) must change but is read-only, so an Edit or Write fails with "Read-only file system" or EBUSY. Writes the complete intended file next to the target as <file>.proposed and gives the user an mv command instead of retrying.
 ---
 
 # Settings proposal
@@ -17,18 +17,18 @@ Some project files are mounted read-only in this container. Retrying the edit ne
 1. Confirm the file is read-only. Check `/proc/self/mountinfo` for its mount line, or try a write once. Do not loop on it.
 2. Read the current target file in full, so the proposal keeps every existing line.
 3. Apply only the intended change to that copy in memory. Do not drop, reorder, or reformat unrelated lines.
-4. Write the complete result to `.claude/proposals/<target path with "/" replaced by "__">`. Examples:
-   - `.claude/settings.json` becomes `.claude/proposals/.claude__settings.json`
-   - `.pre-commit-config.yaml` becomes `.claude/proposals/.pre-commit-config.yaml`
-   - `pyproject.toml` becomes `.claude/proposals/pyproject.toml`
+4. Write the complete result next to the target, with `.proposed` appended to its file name. Examples:
+   - `.claude/settings.json` becomes `.claude/settings.json.proposed`
+   - `.pre-commit-config.yaml` becomes `.pre-commit-config.yaml.proposed`
+   - `pyproject.toml` becomes `pyproject.toml.proposed`
 5. Tell the user, in one line, the exact command to run on the host:
-   `cp <full proposal path> <full target path>`
+   `mv <full proposal path> <full target path>`
 6. Say what the change does in one or two sentences, so the user can check it before copying.
 7. Do not retry the failed write. Continue with other work, or ask the user if the change blocks you.
 
 ## Rules
 
-- A proposal is always the whole file, never a diff, so `cp` is the only step needed.
-- Write proposals only under `.claude/proposals/`.
-- After the user copies a proposal, it is stale. Delete it only when the user asks, or when you confirm the target now matches it.
+- A proposal is always the whole file, never a diff, so `mv` is the only step needed.
+- A proposal always sits in the same directory as its target. Never collect proposals in a separate directory.
+- After the user moves a proposal into place, it is stale. Delete it only when the user asks, or when you confirm the target now matches it. Use `mv` in the command so no stale copy is left.
 - Do not put secrets in a proposal.
