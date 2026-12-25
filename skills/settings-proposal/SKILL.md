@@ -21,14 +21,16 @@ Some project files are mounted read-only in this container. Retrying the edit ne
    - `.claude/settings.json` becomes `.claude/settings.json.proposed`
    - `.pre-commit-config.yaml` becomes `.pre-commit-config.yaml.proposed`
    - `pyproject.toml` becomes `pyproject.toml.proposed`
-5. Tell the user, in one line, the exact command to run on the host:
-   `mv <full proposal path> <full target path>`
+5. Tell the user, in one line, the command to run from the repo root on the host, using relative paths:
+   `mv ./<file>.proposed ./<file>`
+   The same command works in the devcontainer and on the host, because both see the same project root.
 6. Say what the change does in one or two sentences, so the user can check it before copying.
 7. Do not retry the failed write. Continue with other work, or ask the user if the change blocks you.
 
 ## Rules
 
 - A proposal is always the whole file, never a diff, so `mv` is the only step needed.
+- Give the `mv` command without `sudo`. Use relative paths, run from the repo root, so it works in both the devcontainer and on the host. Add `sudo` only if the user says the move fails without it.
 - A proposal always sits in the same directory as its target. Never collect proposals in a separate directory.
 - After the user moves a proposal into place, it is stale. Delete it only when the user asks, or when you confirm the target now matches it. Use `mv` in the command so no stale copy is left.
 - Do not put secrets in a proposal.
