@@ -14,12 +14,10 @@ description: put_manually, CacheSetCli, agentic_hooks.classifier.cache.sqlite, s
   | Check | `--model-provider` | `--namespace` |
   | --- | --- | --- |
   | names | `agentic_hooks.hooks.name_check.NameFormProvider` | `NameForm` |
-  | classes | `agentic_hooks.hooks.dto_method_check.ClassCriteria` | `ClassCriteria` |
-  | validators | `agentic_hooks.hooks.dto_method_check.ValidatorCriteria` | `ValidatorCriteria` |
-  | actions | `agentic_hooks.hooks.stop_typeguard_actions.ActionCriteria` | `ActionCriteria` |
+  | classes, validators and actions | `agentic_hooks.hooks.dto_method_check.FileCriteria` | `FileCriteria` |
 
-- `--source` is what the check asks about: the bare identifier for `names`, the class source for the others. Formatting and comments do not matter.
-- `--verdict` is JSON of the check's verdict model. For `names` it is `{"verb": <probability>}`: `1` is certainly a verb, `0` certainly a noun, and `0.4` a 60-40 noun-verb split.
+- `--source` is what the check asks about: the bare identifier for `names`, the whole file for the others. Formatting and comments do not matter.
+- `--verdict` is JSON of the check's verdict model. For `names` it is `{"verb": <probability>}`: `1` is certainly a verb, `0` certainly a noun, and `0.4` a 60-40 noun-verb split. For the others it has all of `data`, `hints`, `redundant_check`, `incomplete_check` and `unbranded`, each a probability.
 - `--connector.<option>` sets where the database is, such as `--connector.path` for `sqlite`. Leave them out to use the defaults and the `MYSQL_` and `POSTGRES_` environment variables.
 - Every database is insert-only. A set appends an event and the latest one wins, so a wrong value is corrected by setting another one.
 - The command prints the verdict it stored and exits 1 when the verdict does not fit the model or the database fails.
