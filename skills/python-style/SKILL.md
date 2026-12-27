@@ -11,10 +11,9 @@ description: Python style rules: comprehensions, defaultdict, staticmethod vs cl
 - Use @staticmethod when method does not use self.
 - Use @classmethod when method calls another class or static method of its own class.
 - Never use local (inline) imports unless explicitly allowed.
-- Never import private members from outside their module.
-- Import public members from __init__.py, not private submodules.
+- A class or name is private (leading `_`) only when it is used only in the file that defines it.
+- A name used from other files is public; re-export it from the package's __init__.py with import-as and __all__.
 - Name collision: use _ suffix on the local name, never alias public as private.
-- Only files are private by default; export via __init__.py with import-as and __all__.
 - Always type hint both arguments and return type.
 - Never use plain tuple for fixed-arity returns -- use NamedTuple.
 - Use object only when type cannot be narrowed.
@@ -59,11 +58,14 @@ groups[key].append(value)
 ## Module exports
 
 ```python
-# module/_my_service.py  -- private
-class _MyService(BaseModel): ...
+# module/my_service.py  -- MyService is used from other modules, so it is public
+class MyService(BaseModel): ...
 
-# module/__init__.py  -- public
-from module._my_service import _MyService as MyService
+# module/_parsing.py  -- _Parser is used only in this file, so it is private
+class _Parser(BaseModel): ...
+
+# module/__init__.py  -- re-export the public name
+from module.my_service import MyService
 __all__: list[str] = ["MyService"]
 ```
 
