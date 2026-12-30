@@ -1,6 +1,6 @@
 {
   "name": "agentic-skills",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Shared Claude Code skills: python style, pydantic, services, testing, skill authoring",
   "license": "MIT",
   "author": {"name": "Tesla2000"}
